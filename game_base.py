@@ -1,3 +1,4 @@
+
 import pygame
 import random
 import math
@@ -90,7 +91,15 @@ bar_y = 560
 bar_width = 400
 bar_height = 20
 
-font = pygame.font.SysFont(None, 30)
+# Health and score
+health = 100                          # Player starting health
+max_health = 100                      # Maximum health
+score = 0                             # Starting score
+font = pygame.font.SysFont(None, 30)  # Font for text
+
+# Invulnerability
+last_hit = -1000                      # Last hit time
+invulnerable_time = 1000              # 1 second
 
 #3 enemies
 enemies = []
@@ -116,6 +125,7 @@ title_font = pygame.font.SysFont(None, 60)
 # NEW - Reset game
 def reset_game():
     global x, y, level, xp, xp_needed, enemies,bullets, last_shot
+    global health, last_hit, score
 
     x = WIDTH // 2
     y = HEIGHT // 2
@@ -123,6 +133,10 @@ def reset_game():
     level = 1
     xp = 0
     xp_needed = 100
+
+    health = 100
+    score = 0
+    last_hit = -1000
 
     enemies = []
     bullets = []
@@ -138,6 +152,21 @@ def reset_game():
             "y": enemy_y,
             "hp": 100
         })
+
+
+# Countdown
+def countdown():
+    for i in range(3, 0, -1):                         # Count 3, 2, 1
+        screen.fill(GREEN)                            # Clear screen
+        pygame.draw.circle(screen, RED, (x, y), radius)  # Show player
+
+        for enemy in enemies:                         # Show enemies
+            pygame.draw.circle(screen, BLUE, (int(enemy["x"]), int(enemy["y"])), enemy_radius)
+
+        text = font.render(str(i), True, BLUE)         # Countdown number
+        screen.blit(text, (400, 300))                 # Show countdown
+        pygame.display.flip()                         # Update screen
+        pygame.time.wait(1000)                        # Wait 1 second
 
 
 # NEW - Draw menu button
@@ -171,6 +200,7 @@ while running:
                 if game_state == "menu" or game_state == "game_over":
                     if button.collidepoint(event.pos):
                         reset_game()
+                        countdown()
                         game_state = "playing"
 
                 # Shooting
@@ -269,8 +299,14 @@ while running:
         # Draw the background
         screen.fill(GREEN)
 
+        current_time = pygame.time.get_ticks()  # Current time
+
         # Draw the circle
-        pygame.draw.circle(screen, RED, (x, y), radius)
+        if current_time - last_hit >= invulnerable_time:  # Normal player
+            pygame.draw.circle(screen, RED, (x, y), radius)
+        else:
+            if (current_time // 100) % 2 == 0:  # Blink player
+                pygame.draw.circle(screen, RED, (x, y), radius)
 
 
         # Draw bullets
@@ -340,11 +376,27 @@ while running:
 
             # attacking
             if distance < radius + enemy_radius:
-                print("GAME OVER!")
+                if current_time - last_hit >= invulnerable_time:  # Check invulnerability
+                    health -= 10             # Lose 10 HP
+                    last_hit = current_time  # Save hit time
 
-                # FIXED - Show game over menu
-                game_state = "game_over"
-                break
+                    if health <= 0:          # Check health
+                        print("GAME OVER!")
+
+                        # FIXED - Show game over menu
+                        game_state = "game_over"
+                        break
+
+        # Scoreboard
+        score += 1 / 60                   # Increase score every second
+        score_text = font.render("Score: " + str(int(score)), True, (255, 255, 255))  # Score text
+        screen.blit(score_text, (10, 10)) # Show score on screen
+
+        # Health bar
+        pygame.draw.rect(screen, RED, (10, 45, 200, 20))  # Red background
+        pygame.draw.rect(screen, GREEN, (10, 45, 200 * max(0, health) / max_health, 20))  # Green health bar
+        health_text = font.render("Health: " + str(max(0, health)), True, (255, 255, 255))  # Health text
+        screen.blit(health_text, (220, 45))  # Show health on screen
         
         # Calculate XP bar progress
         xp_percentage = xp / xp_needed
