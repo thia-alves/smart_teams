@@ -13,7 +13,7 @@ pygame.display.set_caption("WASD Circle Movement")
 # Colours (RGB)
 GREEN = (0, 180, 0)
 RED = (255, 0, 0)
-BLUE = (0, 0, 255)
+BLUE = (0, 0, 255)        
 
 # Circle settings
 x = WIDTH // 2
@@ -116,6 +116,7 @@ title_font = pygame.font.SysFont(None, 60)
 # NEW - Reset game
 def reset_game():
     global x, y, level, xp, xp_needed, enemies,bullets, last_shot
+    global last_enemy_spawn 
 
     x = WIDTH // 2
     y = HEIGHT // 2
@@ -139,6 +140,9 @@ def reset_game():
             "hp": 100
         })
 
+        # First change: Start the 5-seconds timer when a new game begins
+        last_enemy_spawn = pygame.time.get_ticks()
+
 
 # NEW - Draw menu button
 def draw_button(text):
@@ -154,6 +158,9 @@ def draw_button(text):
 # Game clock
 clock = pygame.time.Clock()
 running = True
+
+# Second change: Timer for when the last extra enemy spawned
+last_enemy_spawn = 0
 
 
 # Main game loop
@@ -201,6 +208,21 @@ while running:
 
     
     elif game_state == "playing":
+
+        # Third change: Add one enemy every 5 seconds while playing
+        current_time = pygame.time.get_ticks()
+
+        if current_time - last_enemy_spawn >= 5000:
+            enemy_x = random.randint(20, WIDTH - 20)
+            enemy_y = random.randint(20, HEIGHT - 20)
+
+            enemies.append({
+                "x": enemy_x,
+                "y": enemy_y,
+                "hp": 100
+            })
+
+            last_enemy_spawn = current_time
 
         # Get keyboard input
         keys = pygame.key.get_pressed()
@@ -282,6 +304,7 @@ while running:
                 bullet["radius"]
             )
 
+
         #Enemy moving and stuff
         for enemy in enemies:
             dx = x - enemy["x"]
@@ -291,6 +314,7 @@ while running:
             if distance > 0:
                 enemy["x"] += (dx / distance) * enemy_speed
                 enemy["y"] += (dy / distance) * enemy_speed
+
 
             #enemy collision works? now works!
         for i in range(len(enemies)):
