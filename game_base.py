@@ -15,6 +15,10 @@ pygame.display.set_caption("WASD Circle Movement")
 background = pygame.image.load("Background.png").convert()
 background = pygame.transform.scale(background, (WIDTH, HEIGHT))
 
+# Load player image
+player = pygame.image.load("NotDave.png").convert_alpha()
+player = pygame.transform.scale(player, (50, 50))
+
 # Colours (RGB)
 GREEN = (0, 180, 0)
 RED = (255, 0, 0)
@@ -307,10 +311,10 @@ while running:
 
         # Draw the circle
         if current_time - last_hit >= invulnerable_time:  # Normal player
-            pygame.draw.circle(screen, RED, (x, y), radius)
+            screen.blit(player, (x - radius, y - radius))  # Show player
         else:
             if (current_time // 100) % 2 == 0:  # Blink player
-                pygame.draw.circle(screen, RED, (x, y), radius)
+                screen.blit(player, (x - radius, y - radius))  # Show player
 
 
         # Draw bullets
