@@ -11,6 +11,14 @@ WIDTH, HEIGHT = 800, 600
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("WASD Circle Movement")
 
+# Load background image
+background = pygame.image.load("Background.png").convert()
+background = pygame.transform.scale(background, (WIDTH, HEIGHT))
+
+# Load player image
+player = pygame.image.load("NotDave.png").convert_alpha()
+player = pygame.transform.scale(player, (50, 50))
+
 # Colours (RGB)
 GREEN = (0, 180, 0)
 RED = (255, 0, 0)
@@ -157,8 +165,9 @@ def reset_game():
 # Countdown
 def countdown():
     for i in range(3, 0, -1):                         # Count 3, 2, 1
-        screen.fill(GREEN)                            # Clear screen
-        pygame.draw.circle(screen, RED, (x, y), radius)  # Show player
+        screen.blit(background, (0, 0))               # Clear screen
+        screen.blit(player, (x - radius, y - radius))  # Show player                           # Clear screen
+         
 
         for enemy in enemies:                         # Show enemies
             pygame.draw.circle(screen, BLUE, (int(enemy["x"]), int(enemy["y"])), enemy_radius)
@@ -210,9 +219,9 @@ while running:
 
  # NEW - Main menu
     if game_state == "menu":
-        screen.fill(GREEN)
+        screen.blit(background, (0, 0))
 
-        title = title_font.render("CIRCLE GAME", True, (255, 255, 255))
+        title = title_font.render("Smart Teams", True, (255, 255, 255))
         title_rect = title.get_rect(center=(WIDTH // 2, 200))
         screen.blit(title, title_rect)
 
@@ -220,9 +229,9 @@ while running:
 
         # NEW - Game over menu
     elif game_state == "game_over":
-        screen.fill(GREEN)
+        screen.blit(background, (0, 0))
 
-        title = title_font.render("GAME OVER!", True, RED)
+        title = title_font.render("Smart Teams", True, (255, 255, 255))
         title_rect = title.get_rect(center=(WIDTH // 2, 200))
         screen.blit(title, title_rect)
 
@@ -297,16 +306,16 @@ while running:
                     break
 
         # Draw the background
-        screen.fill(GREEN)
+        screen.blit(background, (0, 0))
 
         current_time = pygame.time.get_ticks()  # Current time
 
         # Draw the circle
         if current_time - last_hit >= invulnerable_time:  # Normal player
-            pygame.draw.circle(screen, RED, (x, y), radius)
+            screen.blit(player, (x - radius, y - radius))  # Show player
         else:
             if (current_time // 100) % 2 == 0:  # Blink player
-                pygame.draw.circle(screen, RED, (x, y), radius)
+                screen.blit(player, (x - radius, y - radius))  # Show player
 
 
         # Draw bullets
