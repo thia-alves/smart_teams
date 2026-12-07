@@ -142,6 +142,8 @@ def reset_game():
     xp = 0
     xp_needed = 100
 
+    WEAPONS[selected_weapon]["damage"] = 25
+
     health = 100
     score = 0
     last_hit = -1000
@@ -251,7 +253,10 @@ while running:
         # Add one enemy every 5 seconds while playing
         current_time = pygame.time.get_ticks()
 
-        if current_time - last_enemy_spawn >= 5000:
+        #spawn time decreases as score increases, but never goes below 500ms
+        spawn_time = max(500, 5000 - int(score) * 100)
+
+        if current_time - last_enemy_spawn >= spawn_time:
             enemy_x = random.randint(20, WIDTH - 20)
             enemy_y = random.randint(20, HEIGHT - 20)
 
@@ -322,6 +327,8 @@ while running:
                             xp -= xp_needed
                             level += 1
                             xp_needed += 50
+                            #added damage to the selected weapon when leveling up
+                            WEAPONS[selected_weapon]["damage"] += 25
 
                             print("LEVEL UP!", level)
                         
