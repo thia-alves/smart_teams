@@ -193,6 +193,10 @@ def draw_button(text):
 clock = pygame.time.Clock()
 running = True
 
+#Timer for when the last extra enemy spawned
+last_enemy_spawn = 0
+
+
 
 # Main game loop
 while running:
@@ -210,6 +214,9 @@ while running:
                     if button.collidepoint(event.pos):
                         reset_game()
                         countdown()
+                        #Start the 5-seconds timer when a new game begins
+                        last_enemy_spawn = pygame.time.get_ticks()
+
                         game_state = "playing"
 
                 # Shooting
@@ -240,6 +247,21 @@ while running:
 
     
     elif game_state == "playing":
+
+        # Add one enemy every 5 seconds while playing
+        current_time = pygame.time.get_ticks()
+
+        if current_time - last_enemy_spawn >= 5000:
+            enemy_x = random.randint(20, WIDTH - 20)
+            enemy_y = random.randint(20, HEIGHT - 20)
+
+            enemies.append({
+                "x": enemy_x,
+                "y": enemy_y,
+                "hp": 100
+            })
+
+            last_enemy_spawn = current_time
 
         # Get keyboard input
         keys = pygame.key.get_pressed()
